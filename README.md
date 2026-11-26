@@ -7,3 +7,5 @@ Nhập METHOD PATH Và BODY sau đó ấn nút gửi
 4. Router nhận dữ liệu kiểm tra và chọn Handler xử lí request
 5. Handler xử lý request rồi trả về cho Repond
 6. Respond tạo response rồi gửi cho Socket sendall()
+# HTTPRequestHandler
+Ứng dụng xử lý HTTP Request
