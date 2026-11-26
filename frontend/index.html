@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Ứng dụng xử lý HTTP Request</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Ứng dụng xử lý HTTP Request</h1>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>HTTP Request</h2>
+      <label for="method">Method</label>
+      <select id="method">
+        <option>GET</option>
+        <option>POST</option>
+        <option>PUT</option>
+        <option>PATCH</option>
+        <option>DELETE</option>
+      </select>
+      <label for="path">Path</label>
+      <input id="path" type="text" value="/api/students" placeholder="/api/students">
+      <label for="body">Body</label>
+      <textarea id="body" rows="10" placeholder='{"name":"An","class":"CNTT1"}'></textarea>
+      <button id="send" type="button">Gửi request</button>
+    </section>
+    <section class="panel">
+      <h2>HTTP Response</h2>
+      <pre id="response">Response sẽ hiển thị ở đây.</pre>
+    </section>
+  
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
