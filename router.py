@@ -1,4 +1,4 @@
-from handler import patch_std,post_std,get_std,delete_std,put_std
+from handler import patch_std,post_std,get_std,delete_std,put_std,post_login
 from pathlib import Path
 from urllib.parse import unquote
 BASE_DIR = Path(__file__).resolve().parent
@@ -38,23 +38,61 @@ def parser(request):
     path =request_line[1]if len(request_line) >= 2 else "/"
     version =request_line[2] if len(request_line) >= 3 else "HTTP/1.1"
     body=body
-    return method,path,version,body  
+
+    headers={}
+
+    for line in lines[1:]:
+        if":" in line:
+            key,value = line.split(":",1)
+            headers[key.strip().lower()]= value.strip()
+    return method,path,version,headers,body 
+
+
+def get_cookie(headers, cookie_name):
+    cookie_header = headers.get("cookie","")
+    for item in cookie_header.split(";"):
+        if "=" in item:
+            key,value =item.strip().split("=",1)
+            if key.strip()==cookie_name:
+                return value.strip()
+    return None
+
+def authenticate(db,headers):
+    token = get_cookie(headers,"session_id")
+    if not token:
+        return None
+    user = db.get_user_by_session(token)
+    return user
 def router(db,request):
 
-        method,path,version,body = parser(request)
+        method,path,version,headers,body = parser(request)
         #print(f"Method: {method}, Path: {path}, Version: {version}, Body: {body}")
-        if method =="GET" and path =="/":
-            return serve_static_file("index.html", "text/html; charset=utf-8")
+
+    #ĐOẠN CODE LỖ HỔNG SQLI
+            #clean_path = unquote(path.split("?", 1)[0])
+        clean_path = path.split("?", 1)[0]
+        if isinstance(body,bytes):
+            body = body.decode("utf-8") 
+    
+        if clean_path == "/api/login":
+            if method == "POST":
+                return post_login(db,clean_path,body)
+            return {"error": "Method Not Allowed"},405
+        
         if method =="GET" and path =="/app.js":
             return serve_static_file("app.js", "application/javascript; charset=utf-8")
         if method =="GET" and path == "/style.css":
             return serve_static_file("style.css", "text/css; charset=utf-8")
+        
+        # yêu cầu đăng nhập
+        user = authenticate(db,headers)
+        if user is None:
+            return {"error": "Unauthorized"},401
+        if method =="GET" and path =="/":
+            return serve_static_file("index.html", "text/html; charset=utf-8")
+       
 
-        #ĐOẠN CODE LỖ HỔNG SQLI
-        #clean_path = unquote(path.split("?", 1)[0])
-        clean_path = path.split("?", 1)[0]
-        if isinstance(body,bytes):
-            body = body.decode("utf-8") 
+        
         
         if clean_path == "/api/students":
             if method == "GET":

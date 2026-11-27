@@ -1,5 +1,32 @@
 import json
 
+def post_login(db,path,body):
+    data =json.loads(body)
+    username = data.get("username")
+    pwd = data.get("password")
+
+    if not username or not pwd :
+        return {"error": "Missing username or password"},400
+    user=db.get_user(username)
+    if user is None or not db.verify_pwd(pwd,user["password_hash"]):
+        return {"error": "Invalid username or password"},401
+    token=db.create_session(user["id"])
+    return {"message":"Login sucessful",
+            "user":{"id": user["id"],
+                    "username":user["username"]},
+        "headers":
+        {"set-cookie": (f"session_id ={token};"
+        "HttpOnly; SameSite=Lax; Path=/; Max-Age=1800")}},200
+
+def post_logout(db,token):
+    if token :
+        db.delete_session(token)
+    return { "message":"logout sucessful",
+             "headers":{"set-cookie":("session_id=;"
+                        "HttpOnly; SameSite=Lax; Path=/; Max-Age=0")}
+
+    },200
+
 def get_std(db,path):
         if path == "/api/students":
             a = db.getall()
