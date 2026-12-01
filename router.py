@@ -13,7 +13,7 @@ def serve_static_file(filename: str, content_type: str) -> bytes:
         header = (f"HTTP/1.1 404 {status_mes}\r\n"
                 "Content-type: text/plain; charset=utf-8\r\n"
                 f"Content-Length: {len(body)}\r\n"
-                "Connection :close\r\n\r\n ").encode("utf-8")
+                "Connection :close\r\n\r\n").encode("utf-8")
         return header + body
 
 
@@ -63,6 +63,7 @@ def authenticate(db,headers):
         return None
     user = db.get_user_by_session(token)
     return user
+
 def router(db,request):
 
         method,path,version,headers,body = parser(request)
@@ -74,22 +75,36 @@ def router(db,request):
         if isinstance(body,bytes):
             body = body.decode("utf-8") 
     
-        if clean_path == "/api/login":
-            if method == "POST":
-                return post_login(db,clean_path,body)
-            return {"error": "Method Not Allowed"},405
+        
+
         
         if method =="GET" and path =="/app.js":
             return serve_static_file("app.js", "application/javascript; charset=utf-8")
         if method =="GET" and path == "/style.css":
             return serve_static_file("style.css", "text/css; charset=utf-8")
+        #tạm
+        
+                                 
+
+        if clean_path == "/": #POST / + body/json
+            if method == "GET":
+                user = authenticate(db,headers)
+                filename= "index.html" if user else "login.html"  
+                return serve_static_file(filename,"text/html;charset=utf-8")                      
+                        #return post_login(db,clean_path,body)
+            if method =="POST" :
+                return post_login(db,path,body)
+            return {"error": "Method Not Allowed"},405
         
         # yêu cầu đăng nhập
+        
+
         user = authenticate(db,headers)
+
         if user is None:
             return {"error": "Unauthorized"},401
-        if method =="GET" and path =="/":
-            return serve_static_file("index.html", "text/html; charset=utf-8")
+        
+        
        
 
         

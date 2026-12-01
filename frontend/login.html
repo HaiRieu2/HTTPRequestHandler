@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập - Ứng dụng xử lý HTTP Request</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body class="login-page">
+  <header class="login-header">
+    <h1>Ứng dụng xử lý HTTP Request</h1>
+  </header>
+
+  <main class="login-main">
+    <section class="login-card">
+      <h2>Đăng nhập</h2>
+
+      <form id="login-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <button id="login-button" type="submit">Login</button>
+        
+        <p id="login-message" class="login-message" role="status" aria-live="polite"></p>
+
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -38,6 +38,7 @@ class socketserver:
                 # API trả về (data, status_code), cần đóng gói thành HTTP response.
                     data, status_code = result
                     response = self.respond(data, status_code)
+                
 
                 conn.sendall(response)
 
@@ -85,25 +86,17 @@ class socketserver:
             body_part += chunk
 
         return header_part + b"\r\n\r\n" + body_part
-
-    
+ 
+     
         
     def respond(self,result,status_code):
-        if isinstance(result,dict):
-            result=result.copy()
-            extra_headers= result.pop("headers",{})
-        else :extra_headers={}
         body = json.dumps(result).encode("utf-8")
         status_mes=STATUS_CODE.get(status_code,"Unknow")
         header =(f"HTTP/1.1 {status_code} {status_mes}\r\n"
-                 "Content-Type: application/json\r\n"
-                 f"Content-Length: {len(body)}\r\n"
-                 +"".join(
-                     f"{key}:{value}\r\n"
-                     for key,value in extra_headers.items()
-                 )
-                 +"Connection: close\r\n"
-                 "\r\n").encode("utf-8")
+                    "Content-Type: application/json\r\n"
+                    f"Content-Length: {len(body)}\r\n"
+                    "Connection: close\r\n"
+                    "\r\n").encode("utf-8")
         return header+body
     
 STATUS_CODE = {
@@ -121,8 +114,8 @@ STATUS_CODE = {
     501: "Not Implemented"
 }
 #CHECK SHARE SERVER NHÉ
-
-
+ 
+ 
 
 def main(): 
     sk = socketserver()
@@ -130,6 +123,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
+ 
+ 
+ 

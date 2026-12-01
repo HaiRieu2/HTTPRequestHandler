@@ -1,31 +1,38 @@
 import json
 
-def post_login(db,path,body):
+def post_login(db,path,body): #{username:,password:}
     data =json.loads(body)
     username = data.get("username")
     pwd = data.get("password")
-
+    
     if not username or not pwd :
         return {"error": "Missing username or password"},400
     user=db.get_user(username)
     if user is None or not db.verify_pwd(pwd,user["password_hash"]):
         return {"error": "Invalid username or password"},401
     token=db.create_session(user["id"])
-    return {"message":"Login sucessful",
+ 
+    
+    header =(
+            f"HTTP/1.1 200 OK\r\n"
+            f"Content-Type: text/html; charset=utf-8\r\n"
+            f"Set-Cookie: session_id={token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=1800\r\n"
+            f"Connection: close\r\n\r\n").encode("utf-8")
+    return header 
+
+
+
+
+
+
+    """return {"message":"Login sucessful",
             "user":{"id": user["id"],
                     "username":user["username"]},
+                    
         "headers":
         {"set-cookie": (f"session_id ={token};"
-        "HttpOnly; SameSite=Lax; Path=/; Max-Age=1800")}},200
+        "HttpOnly; SameSite=Lax; Path=/; Max-Age=1800")}}"""
 
-def post_logout(db,token):
-    if token :
-        db.delete_session(token)
-    return { "message":"logout sucessful",
-             "headers":{"set-cookie":("session_id=;"
-                        "HttpOnly; SameSite=Lax; Path=/; Max-Age=0")}
-
-    },200
 
 def get_std(db,path):
         if path == "/api/students":
@@ -37,7 +44,7 @@ def get_std(db,path):
             #std_id =int(path.split("/")[-1])
 
             #ĐOẠN CODE LỖ HỔNG SQLI
-            std_id =(path.split("/")[-1])
+            std_id = int(path.split("/")[-1])
 
 
             student = db.get_id(std_id)
@@ -50,10 +57,10 @@ def get_std(db,path):
         
 def post_std(db,path,body):
     data = json.loads(body)
-    if "name" not in data or "age" not in data:
-        return {"error": "Missing name or age"},400
+    if "id" not in data or"name" not in data or "age" not in data:
+        return {"error": "Missing name or age or id"},400
 
-    student = db.create(data["name"],data["age"])
+    student = db.create(data["name"],data["age"],data["id"])
     return student,201
         
 def put_std(db,path,body):

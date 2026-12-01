@@ -251,3 +251,71 @@ textarea::-webkit-scrollbar-thumb {
   background: var(--line);
   border-radius: 6px;
 }
+
+/* Giao diện đăng nhập nền trắng */
+body.login-page {
+  min-height: 100vh;
+  background: #fff;
+  color: #222;
+  font-family: Arial, sans-serif;
+}
+
+body.login-page .login-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid #ddd;
+  background: #fff;
+}
+
+body.login-page .login-header h1 {
+  margin: 0;
+  color: #222;
+  font-size: 22px;
+}
+
+body.login-page .login-main {
+  min-height: calc(100vh - 70px);
+  max-width: none;
+  margin: 0;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.login-page .login-card {
+  width: min(380px, 100%);
+  padding: 28px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+body.login-page .login-card h2 {
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+  color: #222;
+  font-size: 22px;
+  text-align: center;
+}
+
+body.login-page .login-card label {
+  margin: 14px 0 6px;
+  color: #222;
+}
+
+body.login-page .login-card input {
+  display: block;
+  color: #222;
+}
+
+body.login-page .login-card button {
+  width: 100%;
+}
+
+.login-message {
+  min-height: 20px;
+  margin: 12px 0 0;
+  color: #b42318;
+  font-size: 14px;
+}
